@@ -1,6 +1,6 @@
 # Data Dictionary: Harmonised Cross-Entity Schema
 
-Version 1.0, 16 Nov 2026. Companion to `schema.sql`. Evidences K27 (artefacts), S3 (solution specification), B3 (data protection by design).
+Version 1.1, 17 Nov 2026. Change from 1.0: music domain added (Change Log C3) so the design partner, Henry Hall (Manager, Music Operations), can validate realism in his own field. Companion to `schema.sql`. Evidences K27 (artefacts), S3 (solution specification), B3 (data protection by design).
 
 ## Design principles
 
@@ -26,10 +26,10 @@ A person or property that can be matched to an opportunity.
 
 | Column | Type | Allowed values / format | Used by |
 |---|---|---|---|
-| profile_type | text | talent, ip, athlete, creator | filters, UI |
+| profile_type | text | talent, ip, athlete, creator, artist | filters, UI |
 | first_seen_date | date | YYYY-MM-DD | temporal split |
-| formats | JSON array | feature, series, limited_series, documentary, podcast, stage, book, short_form, live_event | sim_format (exact / overlap) |
-| genres | JSON array | thriller, drama, comedy, romance, literary, crime, scifi, fantasy, horror, nonfiction, sports, lifestyle, family, action | sim_genre (Jaccard) |
+| formats | JSON array | feature, series, limited_series, documentary, podcast, stage, book, short_form, live_event, album, single, tour, sync | sim_format (exact / overlap) |
+| genres | JSON array | thriller, drama, comedy, romance, literary, crime, scifi, fantasy, horror, nonfiction, sports, lifestyle, family, action, pop, hiphop, rnb, rock, electronic, country, latin, classical, indie | sim_genre (Jaccard) |
 | audience_segments | JSON array | kids, family, teen, 18-34, 25-44, 35-54, 55+, sports_fans, luxury, mass_market | sim_audience (Jaccard) |
 | territories | JSON array | ISO-3166 alpha-2 | sim_territory (overlap) and hard filter |
 | tone_tags | JSON array | dark, light, comedic, prestige, commercial, edgy, wholesome, aspirational | sim_tone (Jaccard) |
@@ -56,7 +56,7 @@ Hard constraints applied as filters before ranking (ADR-003). `constraint_type` 
 Filtered candidates are written to `audit_log` with action `filtered` and the constraint id, and are never shown.
 
 ### opportunity
-A brief, project, rights package or casting need. Same vocabularies as `profile`. `career_stage_target` may be NULL (no preference). `brand_category` is required when `opportunity_type = brand_campaign` (enforced in application validation, not DDL, so SQLite stays simple). `created_date` is the query-side date for the temporal split.
+A brief, project, rights package, casting need, sync request or artist-brand brief. Same vocabularies as `profile`. `sync_media_type` is required when `opportunity_type = sync_licensing`; `brand_category` is required for `brand_campaign` and `artist_brand`. `career_stage_target` may be NULL (no preference). `brand_category` is required when `opportunity_type = brand_campaign` (enforced in application validation, not DDL, so SQLite stays simple). `created_date` is the query-side date for the temporal split.
 
 ### deal
 Ground truth as events. Only `outcome = closed` is a positive in evaluation; `pitched_declined` rows are retained for a future precision analysis and to make the data realistic. `discovered_via` is `unknown` for all synthetic rows and `engine` for any match accepted through the review UI, which lets the organisation measure the engine's contribution after migration.
@@ -82,7 +82,8 @@ Vocabularies above are version 1.0. Additions require a Change Log entry and a r
 - `embedding.vector` becomes `vector(dim)` if pgvector is adopted (ADR-004 Option B).
 - `audit_log.log_id` becomes `bigserial`.
 
-## Open questions for the design-partner agent
-1. Are the format and genre vocabularies complete enough to describe real briefs?
-2. Is a 1 to 5 career stage meaningful across talent, athletes and IP, or should IP use a different ordinal (e.g. rights status)?
-3. Should `availability` be modelled as multiple windows rather than one?
+## Open questions for the design partner (Henry Hall, Music Operations)
+1. Are the format and genre vocabularies complete enough to describe real artists and briefs, in particular the music additions?
+2. Is a 1 to 5 career stage meaningful across artists, actors, authors and athletes, or does music think in different terms (streams, touring tier)?
+3. Should `availability` be modelled as multiple windows (tour legs, release cycles) rather than one?
+4. For sync and artist-brand briefs, what fields does an operations team actually track that are missing here?
