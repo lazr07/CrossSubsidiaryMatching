@@ -1,0 +1,99 @@
+# Entity-specific priors (public). Design note Sections 2 and 3.
+# Genre, audience and tone affinities are Dirichlet concentration weights over
+# the corresponding vocabulary; omitted entries default to `other`.
+
+[global]
+seed = 42
+label_noise = 0.10          # categorical flip rate (Section 5)
+drop_rate = 0.10            # multi-hot true element dropped
+add_rate = 0.05             # multi-hot false element added
+unknown_availability = 0.20
+window_months = 36
+origin_date = "2024-01-01"
+max_deals_per_opportunity = 3
+declined_per_opportunity = 2
+exclusivity_rate = 0.08
+representation_exclusive_rate = 0.03
+
+[entities.UTA]
+name = "United Talent Agency"
+relationship_type = "core"
+onboarding_phase = 1
+data_sharing_basis = "synthetic"
+profiles = 4000
+opportunities = 700
+agents = 20
+profile_types = { talent = 0.7, creator = 0.3 }
+opportunity_types = { casting = 0.4, brand_campaign = 0.3, rights_sale = 0.15, book_to_film = 0.15 }
+genre_affinity = { drama = 3, comedy = 3, thriller = 2, action = 2, romance = 1, family = 1, other = 0.3 }
+format_prob = { feature = 0.6, series = 0.6, limited_series = 0.3, podcast = 0.1, stage = 0.1, short_form = 0.2 }
+stage_beta = [2.5, 2.0]
+budget_beta = [2.5, 2.0]
+
+[entities.DBA]
+name = "DBA"
+relationship_type = "fully_owned"
+onboarding_phase = 1
+data_sharing_basis = "synthetic"
+profiles = 1500
+opportunities = 300
+agents = 20
+profile_types = { ip = 0.6, talent = 0.4 }
+opportunity_types = { rights_sale = 0.5, book_to_film = 0.5 }
+genre_affinity = { literary = 3, nonfiction = 3, crime = 2, drama = 2, other = 0.3 }
+format_prob = { book = 0.9, podcast = 0.2, feature = 0.2 }
+stage_beta = [2.0, 2.5]
+budget_beta = [2.0, 3.0]
+
+[entities.CBG]
+name = "Curtis Brown Group"
+relationship_type = "semi_independent"
+onboarding_phase = 2
+data_sharing_basis = "synthetic"
+profiles = 2000
+opportunities = 400
+agents = 20
+profile_types = { ip = 0.5, talent = 0.5 }
+opportunity_types = { book_to_film = 0.4, rights_sale = 0.4, casting = 0.2 }
+genre_affinity = { literary = 3, crime = 3, romance = 2, fantasy = 2, drama = 1, other = 0.3 }
+format_prob = { book = 0.8, feature = 0.3, series = 0.3, stage = 0.2 }
+stage_beta = [2.0, 2.5]
+budget_beta = [2.0, 2.5]
+
+[entities.KLUTCH]
+name = "KLUTCH Sports"
+relationship_type = "strategic_partner"
+onboarding_phase = 3
+data_sharing_basis = "synthetic"
+profiles = 1000
+opportunities = 200
+agents = 20
+profile_types = { athlete = 1.0 }
+opportunity_types = { athlete_crossover = 0.5, brand_campaign = 0.5 }
+genre_affinity = { sports = 4, lifestyle = 2, family = 1, other = 0.2 }
+format_prob = { documentary = 0.4, live_event = 0.6, short_form = 0.5, podcast = 0.2 }
+stage_beta = [3.0, 2.0]
+budget_beta = [3.0, 2.0]
+
+[entities.MUSIC]
+name = "UTA Music"
+relationship_type = "core"
+onboarding_phase = 1
+data_sharing_basis = "synthetic"
+profiles = 1500
+opportunities = 400
+agents = 20
+profile_types = { artist = 1.0 }
+opportunity_types = { sync_licensing = 0.5, artist_brand = 0.5 }
+genre_affinity = { pop = 3, hiphop = 3, rnb = 2, rock = 2, electronic = 2, indie = 2, country = 1, latin = 1, other = 0.2 }
+format_prob = { album = 0.6, single = 0.8, tour = 0.5, sync = 0.4, live_event = 0.4 }
+stage_beta = [2.0, 2.5]
+budget_beta = [2.0, 2.5]
+
+# Default visibility matrix (design note Section 2). Absent pairs are denied.
+[policy]
+UTA = ["UTA", "DBA", "CBG", "KLUTCH", "MUSIC"]
+DBA = ["DBA", "UTA", "MUSIC"]
+MUSIC = ["MUSIC", "UTA", "DBA"]
+CBG = ["CBG", "UTA"]
+KLUTCH = ["KLUTCH", "UTA"]
