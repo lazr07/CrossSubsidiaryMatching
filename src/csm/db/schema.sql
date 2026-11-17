@@ -1,5 +1,5 @@
 -- Cross-Subsidiary Matching Engine: harmonised schema
--- Version 1.0, 16 Nov 2026. SQLite dialect (PostgreSQL migration notes in data_dictionary.md).
+-- Version 1.1, 17 Nov 2026 (adds music domain: artist profiles, sync_licensing and artist_brand opportunities; Change Log C3). SQLite dialect (PostgreSQL migration notes in data_dictionary.md).
 -- Set-valued fields are stored as JSON arrays of strings and validated with json_valid().
 -- Dates are ISO-8601 text (YYYY-MM-DD).
 
@@ -41,7 +41,7 @@ CREATE TABLE profile (
     profile_id          TEXT PRIMARY KEY,
     owning_entity_id    TEXT NOT NULL REFERENCES entity(entity_id),
     owning_agent_id     TEXT NOT NULL REFERENCES agent(agent_id),
-    profile_type        TEXT NOT NULL CHECK (profile_type IN ('talent', 'ip', 'athlete', 'creator')),
+    profile_type        TEXT NOT NULL CHECK (profile_type IN ('talent', 'ip', 'athlete', 'creator', 'artist')),
     display_name        TEXT NOT NULL,
     first_seen_date     TEXT NOT NULL,                    -- when the record became known; drives the temporal split
     -- structured attributes used by the ranker (ADR-003)
@@ -104,7 +104,8 @@ CREATE TABLE opportunity (
     owning_entity_id    TEXT NOT NULL REFERENCES entity(entity_id),
     owning_agent_id     TEXT NOT NULL REFERENCES agent(agent_id),
     opportunity_type    TEXT NOT NULL CHECK (opportunity_type IN
-                            ('book_to_film', 'brand_campaign', 'rights_sale', 'athlete_crossover', 'casting')),
+                            ('book_to_film', 'brand_campaign', 'rights_sale', 'athlete_crossover', 'casting',
+                             'sync_licensing', 'artist_brand')),
     title               TEXT NOT NULL,
     created_date        TEXT NOT NULL,                    -- drives the temporal split for queries
     status              TEXT NOT NULL CHECK (status IN ('open', 'closed', 'withdrawn')),
@@ -119,7 +120,9 @@ CREATE TABLE opportunity (
     budget_band         INTEGER NOT NULL CHECK (budget_band BETWEEN 1 AND 5),
     window_start        TEXT,
     window_end          TEXT,
-    brand_category      TEXT,                             -- populated for brand_campaign; used by exclusivity filter
+    brand_category      TEXT,                             -- populated for brand_campaign and artist_brand; used by exclusivity filter
+    sync_media_type     TEXT CHECK (sync_media_type IS NULL OR sync_media_type IN
+                            ('film', 'series', 'advert', 'game', 'trailer')),  -- populated for sync_licensing
     -- free text
     brief_text          TEXT NOT NULL,
     source_system       TEXT NOT NULL
