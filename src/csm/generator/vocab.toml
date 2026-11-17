@@ -1,0 +1,31 @@
+# Controlled vocabularies, version 1.1 (data_dictionary.md). Shared by the
+# generator and by the schema conformance test. Changing a list here requires
+# a Change Log entry and a schema check-constraint review where applicable.
+
+[profile]
+types = ["talent", "ip", "athlete", "creator", "artist"]
+
+[opportunity]
+types = ["book_to_film", "brand_campaign", "rights_sale", "athlete_crossover", "casting", "sync_licensing", "artist_brand"]
+sync_media_types = ["film", "series", "advert", "game", "trailer"]
+
+[entity]
+relationship_types = ["core", "fully_owned", "semi_independent", "strategic_partner"]
+
+[attributes]
+formats = ["feature", "series", "limited_series", "documentary", "podcast", "stage", "book", "short_form", "live_event", "album", "single", "tour", "sync"]
+genres = ["thriller", "drama", "comedy", "romance", "literary", "crime", "scifi", "fantasy", "horror", "nonfiction", "sports", "lifestyle", "family", "action", "pop", "hiphop", "rnb", "rock", "electronic", "country", "latin", "classical", "indie"]
+audience_segments = ["kids", "family", "teen", "18-34", "25-44", "35-54", "55+", "sports_fans", "luxury", "mass_market"]
+tone_tags = ["dark", "light", "comedic", "prestige", "commercial", "edgy", "wholesome", "aspirational"]
+territories = ["US", "GB", "CA", "AU", "DE", "FR", "ES", "IT", "BR", "MX", "JP", "KR"]
+languages = ["en", "es", "fr", "de", "pt", "ja"]
+brand_categories = ["beverages", "fashion", "technology", "automotive", "beauty", "finance", "sportswear", "travel", "food", "gaming"]
+
+[latent]
+# Text-only latent (design note Section 3)
+voice = ["minimalist", "maximalist", "satirical", "earnest", "experimental", "mainstream"]
+
+[sensitive]
+gender = ["female", "male", "nonbinary"]
+ethnicity_proxy = ["group_a", "group_b", "group_c", "group_d"]
+age_band = ["18-24", "25-34", "35-44", "45-54", "55+"]
