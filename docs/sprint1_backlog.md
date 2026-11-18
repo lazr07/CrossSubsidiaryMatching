@@ -8,7 +8,7 @@ Estimates are the developer's own, made on 17 Nov 2026 before implementation beg
 |---|---|---|---|---|
 | S1-0 | Harmonised schema v1.1, data dictionary, pytest suite, CI pipeline | Done 16 to 17 Nov (not pointed; completed before estimation) | n/a | Done |
 | S1-1 | Vocabulary and priors config (`vocab.toml`, `priors.toml`) and loader | Loader validates vocabularies against schema CHECK lists; mismatch test | 2 | Done |
-| S1-2 | Latent sampling (`latent.py`) | Shapes per design note Section 3; seeded; reproducibility test | 3 | |
+| S1-2 | Latent sampling (`latent.py`) | Shapes per design note Section 3; seeded; reproducibility test | 3 | Done |
 | S1-3 | Sealed compatibility function and deal sampling (`compatibility.py`, `sealed_config.toml`) | f(p,o) with four interaction terms and noise; deal rate about 1.2 per opportunity; sealed-import test | 5 | |
 | S1-4 | Observable projection (`project.py`) | All Section 5 noise rules; leakage test passes | 3 | |
 | S1-5 | Templated text, Stage A (`text.py`) | Bio 80 to 300 words, brief 60 to 200; text-only latents expressed | 3 | |
