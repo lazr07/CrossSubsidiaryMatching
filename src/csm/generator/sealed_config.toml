@@ -1,0 +1,31 @@
+# SEALED. Read only by csm.generator.compatibility (enforced by tests/generator/test_sealed_import.py).
+# Do not quote these values in any design document, report or presentation until
+# the final evaluation is frozen (design note Section 4).
+
+[weights]
+genre = 0.16
+audience = 0.08
+tone = 0.06
+format = 0.12
+territory = 0.06
+language = 0.04
+stage = 0.08
+budget = 0.07
+avail = 0.07
+prestige = 0.10
+network = 0.09
+momentum = 0.04
+voice = 0.03
+
+[interactions]
+genre_if_scripted = 0.10
+stage_if_high_budget = 0.10
+territory_if_brand = 0.08
+network_if_cross_entity = 0.12
+
+[noise]
+sigma = 0.06
+
+[link]
+slope = 14.0
+target_deals_per_opportunity = 1.2
