@@ -1,0 +1,16 @@
+viewer_entity_id,target_entity_id,allowed,basis
+UTA,UTA,1,synthetic
+UTA,DBA,1,synthetic
+UTA,CBG,1,synthetic
+UTA,KLUTCH,1,synthetic
+UTA,MUSIC,1,synthetic
+DBA,DBA,1,synthetic
+DBA,UTA,1,synthetic
+DBA,MUSIC,1,synthetic
+MUSIC,MUSIC,1,synthetic
+MUSIC,UTA,1,synthetic
+MUSIC,DBA,1,synthetic
+CBG,CBG,1,synthetic
+CBG,UTA,1,synthetic
+KLUTCH,KLUTCH,1,synthetic
+KLUTCH,UTA,1,synthetic
