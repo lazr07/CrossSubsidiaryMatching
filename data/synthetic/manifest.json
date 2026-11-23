@@ -1,0 +1,20 @@
+{
+  "seed": 42,
+  "origin_date": "2024-01-01",
+  "counts": {
+    "entity": 5,
+    "agent": 100,
+    "entity_policy": 15,
+    "profile": 10000,
+    "profile_sensitive": 10000,
+    "exclusivity": 1083,
+    "opportunity": 2000,
+    "deal": 6282
+  },
+  "closed_deals": 2282,
+  "deals_per_opportunity": 1.141,
+  "candidate_pairs": 8865791,
+  "intercept_b": -18.5242,
+  "elapsed_s": 12.9,
+  "scale": 1.0
+}

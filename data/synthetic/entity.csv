@@ -1,0 +1,6 @@
+entity_id,name,relationship_type,onboarding_phase,data_sharing_basis
+UTA,United Talent Agency,core,1,synthetic
+DBA,DBA,fully_owned,1,synthetic
+CBG,Curtis Brown Group,semi_independent,2,synthetic
+KLUTCH,KLUTCH Sports,strategic_partner,3,synthetic
+MUSIC,UTA Music,core,1,synthetic
