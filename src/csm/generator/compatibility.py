@@ -125,10 +125,22 @@ def _sigmoid(x: np.ndarray) -> np.ndarray:
     return 1.0 / (1.0 + np.exp(-x))
 
 
+def relative_fit(f: np.ndarray) -> np.ndarray:
+    """Standardise f within one opportunity's candidate pool (design note Section 4, amended).
+
+    Deals depend on how a candidate ranks against the brief's own alternatives,
+    not on the absolute level of f, so every brief has a comparable chance of
+    being filled. Monotone per query, so rankings are unchanged.
+    """
+    sd = f.std()
+    return (f - f.mean()) / sd if sd > 0 else np.zeros_like(f)
+
+
 def solve_intercept(f_sample: list[np.ndarray], slope: float, target_rate: float) -> float:
-    """Bisection for b so that mean over opportunities of sum sigmoid(slope*f + b) = target."""
-    lo, hi = -60.0, 20.0
-    for _ in range(60):
+    """Bisection for b so that mean over opportunities of sum sigmoid(slope*z + b) = target."""
+    # f is standardised (z-scores up to about 5), so b lies within roughly [-6*slope, 0].
+    lo, hi = -6.0 * slope - 10.0, 10.0
+    for _ in range(80):
         mid = 0.5 * (lo + hi)
         rate = float(np.mean([_sigmoid(slope * f + mid).sum() for f in f_sample]))
         if rate > target_rate:
@@ -170,7 +182,8 @@ def sample_deals(
     # 1. Calibrate the intercept on a sample of opportunities (noise-free f).
     sample_js = rng.choice(n_opp, size=min(calibration_sample, n_opp), replace=False)
     f_sample = [
-        compatibility(profiles, opps, int(j), cfg, formats)[candidate_mask[j]] for j in sample_js
+        relative_fit(compatibility(profiles, opps, int(j), cfg, formats)[candidate_mask[j]])
+        for j in sample_js
     ]
     b = solve_intercept(f_sample, cfg.slope, cfg.target_rate)
 
@@ -180,7 +193,9 @@ def sample_deals(
         cand = np.flatnonzero(candidate_mask[j])
         if cand.size == 0:
             continue
-        f = compatibility(profiles, opps, j, cfg, formats, rng=rng)[cand]
+        f = relative_fit(compatibility(profiles, opps, j, cfg, formats)[cand])
+        if cfg.sigma > 0:
+            f = f + rng.normal(0.0, cfg.sigma, size=f.size)  # noise in z-units
         p = _sigmoid(cfg.slope * f + b)
         hit = rng.random(cand.size) < p
         hits = cand[hit]

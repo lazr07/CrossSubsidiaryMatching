@@ -24,8 +24,8 @@ territory_if_brand = 0.08
 network_if_cross_entity = 0.12
 
 [noise]
-sigma = 0.06
+sigma = 0.30   # in z-units of relative fit (amended 23 Nov 2026, calibration check 4)
 
 [link]
-slope = 14.0
+slope = 6.0    # per z-unit (amended 23 Nov 2026)
 target_deals_per_opportunity = 1.2

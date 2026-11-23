@@ -5,16 +5,18 @@ from __future__ import annotations
 import json
 import sqlite3
 import time
-from dataclasses import replace
+from dataclasses import dataclass, replace
 from datetime import date
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
-from csm.generator.compatibility import sample_deals
+from csm.evaluation.splits import temporal_split
+from csm.generator.compatibility import load_sealed, sample_deals
 from csm.generator.config import Priors, Vocab, load_priors, load_vocab
 from csm.generator.latent import sample_latents
+from csm.generator.oracle import calibrate
 from csm.generator.project import NoiseConfig, project_opportunities, project_profiles
 from csm.generator.text import bios, briefs
 from csm.generator.timeline import (
@@ -45,9 +47,21 @@ def scaled_priors(priors: Priors, scale: float) -> Priors:
     return replace(priors, entities=ents)
 
 
+@dataclass
+class World:
+    """In-memory generation artefacts kept for calibration; never exported."""
+
+    profiles: object
+    opps: object
+    profile_frame: pd.DataFrame
+    opp_frame: pd.DataFrame
+    mask: np.ndarray
+    formats: tuple[str, ...]
+
+
 def build_tables(
     vocab: Vocab, priors: Priors, seed: int
-) -> tuple[dict[str, pd.DataFrame], dict]:
+) -> tuple[dict[str, pd.DataFrame], dict, World]:
     t0 = time.perf_counter()
     g = priors.global_
     origin = date.fromisoformat(str(g["origin_date"]))
@@ -175,6 +189,7 @@ def build_tables(
         }
     )
 
+    entity.attrs["origin"] = origin.isoformat()
     tables = {
         "entity": entity, "agent": agent, "entity_policy": policy, "profile": profile,
         "profile_sensitive": sens, "exclusivity": exclusivity, "opportunity": opportunity,
@@ -190,7 +205,26 @@ def build_tables(
         "intercept_b": round(deals.intercept, 4),
         "elapsed_s": round(time.perf_counter() - t0, 1),
     }
-    return tables, manifest
+    world = World(profiles, opps, pf, of, mask, formats)
+    return tables, manifest, world
+
+
+def run_calibration(tables: dict[str, pd.DataFrame], world: World, seed: int) -> dict:
+    """Design note check 4: oracle ceiling and random floor on the temporal split."""
+    origin = date.fromisoformat(tables["entity"].attrs.get("origin", "2024-01-01"))
+    split = temporal_split(tables["profile"], tables["deal"], origin)
+    res = calibrate(
+        world.profiles, world.opps, world.profile_frame, world.opp_frame, world.mask,
+        split, load_sealed(), world.formats, seed=seed + 9,
+    )
+    return {
+        "split_date": split.split_date,
+        "test_queries": res.n_queries,
+        "mean_candidates_per_query": round(res.mean_candidates, 1),
+        "oracle_recall_at_10": round(res.oracle_recall_at_10, 3),
+        "random_recall_at_10": round(res.random_recall_at_10, 3),
+        "within_band": res.within_band,
+    }
 
 
 def write_outputs(tables: dict[str, pd.DataFrame], manifest: dict, out: Path) -> Path:
@@ -217,10 +251,12 @@ def write_outputs(tables: dict[str, pd.DataFrame], manifest: dict, out: Path) ->
     return db_path
 
 
-def generate(seed: int, out: Path, scale: float = 1.0) -> dict:
+def generate(seed: int, out: Path, scale: float = 1.0, calibration: bool = True) -> dict:
     vocab = load_vocab()
     priors = scaled_priors(load_priors(vocab=vocab), scale)
-    tables, manifest = build_tables(vocab, priors, seed)
+    tables, manifest, world = build_tables(vocab, priors, seed)
     manifest["scale"] = scale
+    if calibration:
+        manifest["calibration"] = run_calibration(tables, world, seed)
     write_outputs(tables, manifest, out)
     return manifest
