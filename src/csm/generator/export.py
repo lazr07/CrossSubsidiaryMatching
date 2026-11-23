@@ -208,7 +208,7 @@ def write_outputs(tables: dict[str, pd.DataFrame], manifest: dict, out: Path) ->
             assert name in TABLES  # identifiers are code constants, values are parameterised
             cols = ",".join(df.columns)
             qs = ",".join("?" * len(df.columns))
-            sql = f"INSERT INTO {name} ({cols}) VALUES ({qs})"  # noqa: S608
+            sql = f"INSERT INTO {name} ({cols}) VALUES ({qs})"  # noqa: S608  # nosec B608
             con.executemany(sql, df.itertuples(index=False))
         con.commit()
     finally:
